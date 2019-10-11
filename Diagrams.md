@@ -1,4 +1,3 @@
-# Diagrams
 Here you can find the diagrams for the agents to see how their behaviour.
 
 - [Follower](#Follower):
