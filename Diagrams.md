@@ -1,4 +1,4 @@
-Here you can find the diagrams for the agents to see how their behaviour.
+Here you can find the diagrams for the agents to see how they behave.
 
 - [Follower](#Follower):
     - [Primary loop](#Primary-loop).
