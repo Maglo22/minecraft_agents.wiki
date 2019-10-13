@@ -3,6 +3,13 @@ Welcome to the Minecraft Agents Wiki!
 ## How does it work?
 The agents are programmed in JavaScript using the [Mineflayer](https://github.com/PrismarineJS/mineflayer "Mineflayer") API by [PrismarineJS](https://github.com/PrismarineJS "PrismarineJS"). With it, you can simulate a player entity in any multiplayer server.
 
+## What you need
+- A Mojang account.
+- A copy of [Minecraft Java Edition](https://www.minecraft.net/en-us/ "Minecraft").
+- A multiplayer server. You can create a local server to test your bot, follow [this tutorial](https://minecraft.gamepedia.com/Tutorials/Setting_up_a_server) to set up one.
+
+_Sidenote: If you own [Minecraft Bedrock Edition](https://www.microsoft.com/es-mx/p/minecraft-for-windows-10/9nblggh2jhxj?activetab=pivot:overviewtab "Minecraft for Windows 10") (Windows 10) you can program the [Agent mob](https://minecraft.gamepedia.com/Agent "Agent") and make him follow instructions using [MakeCode](https://minecraft.makecode.com/about "MakeCode")._
+
 ## Installation
 If you don't have [Node.js](https://nodejs.org/en/ "Node.js"), install it. We need it to get the [npm](https://www.npmjs.com "npm") packet manager.
 
