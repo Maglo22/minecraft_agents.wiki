@@ -6,7 +6,7 @@ The agents are programmed in JavaScript using the [Mineflayer](https://github.co
 ## What you need
 - A Mojang account.
 - A copy of [Minecraft Java Edition](https://www.minecraft.net/en-us/ "Minecraft").
-- A multiplayer server. You can create a local server to test your bot, follow [this tutorial](https://minecraft.gamepedia.com/Tutorials/Setting_up_a_server) to set up one.
+- A multiplayer server. You can create a local server to test your bot, follow [this tutorial](https://minecraft.gamepedia.com/Tutorials/Setting_up_a_server "Set up a local server") to set up one.
 
 _Sidenote: If you own [Minecraft Bedrock Edition](https://www.microsoft.com/es-mx/p/minecraft-for-windows-10/9nblggh2jhxj?activetab=pivot:overviewtab "Minecraft for Windows 10") (Windows 10) you can program the [Agent mob](https://minecraft.gamepedia.com/Agent "Agent") and make him follow instructions using [MakeCode](https://minecraft.makecode.com/about "MakeCode")._
 
@@ -15,7 +15,7 @@ If you don't have [Node.js](https://nodejs.org/en/ "Node.js"), install it. We ne
 
 Use `npm install mineflayer` to get the API.
 
-You can create a _package.json_ file for easy installation of dependencies across devices. Use `npm init -y` to generate one.
+You can create a _package.json_ file for easy installation of all the dependencies of a project across devices. Use `npm init -y` to generate one.
 
 ## Features
 Mineflayer provides a rich feature list to create a Minecraft bot:
