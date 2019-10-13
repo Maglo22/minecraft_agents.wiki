@@ -23,6 +23,8 @@ Mineflayer provides a rich feature list to create a Minecraft bot:
 - Chat.
 - Misc stuff (know health, know whether it is raining).
 
+There are third party plugins that add other features on top of these ones. Essentially other libraries that you can also install with _npm_.
+
 **Important:** _As of October 2019, the Mineflayer API supports Minecraft Java Edition up to version 1.12._
 
 ## Documentation
