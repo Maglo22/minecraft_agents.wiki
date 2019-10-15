@@ -6,7 +6,7 @@ Here you can find the diagrams for the agents to see how they behave.
     - [Following player](#Following-player).
 
 - [Lumberjack](#Lumberjack):
-    - [L Primary loop](#Lumberjack-Primary-loop)
+    - [Primary loop](#Lumberjack-Primary-loop)
     - [Responding to chat commands](#Lumberjack-chat)
     - [Chopping Trees](#Lumberjack-chop)
     - [Walking to player](#Lumberjack-come)
