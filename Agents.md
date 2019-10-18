@@ -1,15 +1,68 @@
-Here you can find the diagrams for the agents to see how they behave.
+# Agent setup
+First we need to import the API. Any other plugin also needs to be imported to allow its use.
+```javascript
+const  mineflayer  =  require('mineflayer');
+```
+The bot is created using the _createBot_ method. Here you define some properties:
+- `Host` - the server that the agent is going to connect to.
+- `Port` - port of the server.
+- `Username` - username of the account the bot is going to be using.
+- `Password` -   password of the account.
+- `Version` - the version of the server you are connecting to.
 
-- [Follower](#Follower):
-    - [Primary loop](#Primary-loop).
-    - [Responding to chat commands](#Responding-to-chat-commands).
-    - [Following player](#Following-player).
+_Username and password can be optional if you connect to a server with **online-mode** set to **false**._
 
-- [Lumberjack](#Lumberjack):
-    - [Primary loop](#Lumberjack-Primary-loop)
-    - [Responding to chat commands](#Lumberjack-chat)
-    - [Chopping Trees](#Lumberjack-chop)
-    - [Walking to player](#Lumberjack-come)
+In this case, the properties are passed as parameters from the console line. 
+```javascript
+const  bot  =  mineflayer.createBot({
+	host:  process.argv[2],
+	port:  parseInt(process.argv[3]),
+	username:  process.argv[4]  ?  process.argv[4]  :  'Agent',
+	password:  process.argv[5],
+	version:  false  // false -> auto detection of server version
+});
+```
+# Programming the agent
+Once an instance of a bot exist, it begins to **listen** to the many **events** that can happen on the game world of the server it connected to. As an example:
+```javascript
+bot.on('rain',  ()  =>  {
+	let  r  =  Math.floor(Math.random()  *  5);
+	dialogOptions(bot.isRaining,  r);
+});
+```
+This is telling the bot to do something (write on chat a message, thats what happens on `dialogOptions`) once it detects that its raining in game.
+
+This is the main _sensor_ of the bot, and how we can tell him to do something. Listening for the `'chat'` event, we cane make the bot follow commands:
+```javascript
+bot.on('chat',  (username,  message)  =>  {
+	if  (username  ===  bot.username)  return;
+
+	const  command  =  message.split(' ');
+	const  player  =  bot.players[username].entity;  // player chatting
+
+	switch  (true)  {
+		case /^keyword$/.test(message):
+			doSomething();
+			bot.chat('I did this thing.');
+			break;
+		case /^anotherKeyword param1 param2$/.test(message):
+			doAnotherThing(command[1], command[2]);
+			bot.chat('I did this other thing.');
+			break;
+	}
+});
+```
+As you can see in the second case, the `command` constant is used to split a message so we can have functions that receive parameters directly from the chat in-game.
+`if  (username  ===  bot.username)  return;` is here so the bot ignores its own messages in chat.
+
+# The Agents
+There are two agents in this repository:
+- [Follower](#Follower).
+- [Lumberjack](#Lumberjack).
+
+Each has its own goal and functions programmed to achieve it. The follower, as the name implies, follows a player once it detects the command to do so; it can also craft items. The lumberjack was programmed to find and collect wood, chopping nearby trees.
+
+Checkout their diagrams to see how they operate:
 
 ## Follower
 
@@ -17,13 +70,142 @@ Here you can find the diagrams for the agents to see how they behave.
 
 ![Primary agent loop diagram](https://github.com/Maglo22/minecraft_agents/blob/master/docs/diagrams/agent_general.png)
 
+On code:
+```javascript
+bot.once('login',  ()  =>  {
+	console.log('\n--- Agent joined the server ---\n');
+	bot.chat('Hello there');
+});
+
+bot.on('rain',  ()  =>  {
+	let  r  =  Math.floor(Math.random()  *  5);
+	dialogOptions(bot.isRaining,  r);
+});
+
+bot.on('health',  ()  =>  {
+	let  health  =  bot.health/2;
+	bot.chat('<Agent health: '  +  health.toFixed(1)  +  ' hearts>');
+});
+
+bot.on('chat',  (username,  message)  =>  {
+	if  (username  ===  bot.username)  return;
+
+	const  command  =  message.split(' ');
+	const  player  =  bot.players[username].entity;  // player chatting
+	playerEntity  =  player;
+
+	switch  (true)  {
+		case /^command1$/.test(message):
+			doSomething();
+			break;
+		case /^command2$/.test(message):
+			doSomethingElse();
+			break;
+			
+		...
+		
+	}
+});
+
+bot.on('end',  ()  =>  {
+	console.log('\n--- Agent quit the server ---\n');
+	process.exit(1);
+});
+```
+
 ### Responding to chat commands
 
 ![onchat diagram](https://github.com/Maglo22/minecraft_agents/blob/master/docs/diagrams/agent_onchat.png)
 
+On code:
+```javascript
+bot.on('chat',  (username,  message)  =>  {
+	if  (username  ===  bot.username)  return;
+
+	const  command  =  message.split(' ');
+	const  player  =  bot.players[username].entity;  // player chatting
+	playerEntity  =  player;
+
+	switch  (true)  {
+		// follow player
+		case /^follow$/.test(message):
+		bot.chat('Following '  +  player.username);
+		followEntity(player);
+		break;
+		// stop following
+		case /^stop$/.test(message):
+		stopFollow();
+		bot.chat('No longer following.');
+		break;
+		// list agent inventory
+		case /^list$/.test(message):
+		// list inventory
+		sayItems();
+		break;
+		// craft and item
+		case /^craft [0-9]+ \w+$/.test(message):
+		// craft amount item -> craft 64 stick
+		findCraftingTable(command[2],  command[1]);
+		break;
+		// list commands
+		case /^commands$/.test(message):
+		listCommands();
+		break;
+		// leave the server
+		case /^leave$/.test(message):
+		bot.chat('See ya');
+		bot.end();
+		break;
+	}
+});
+```
+
 ### Following player
 
 ![Agent following diagram](https://github.com/Maglo22/minecraft_agents/blob/master/docs/diagrams/agent_following.png)
+
+On code:
+```javascript
+function checkNearestEntity()  {
+	nearEntity  = nearestEntity();
+	// Sheep
+	if  (nearEntity.entityType  ===  91)  {
+		if  (!visitedEntities.includes(nearEntity.id))  {
+			targetEntity  =  nearEntity;
+			  
+			bot.chat('Maybe I can shear this sheep...');
+			intervalAction  = setInterval(agentAction,  1  *  1000,  'shears',  'hand',  targetEntity);
+			visitedEntities.push(targetEntity.id);
+			  
+			timeoutReFollow  = setTimeout(followEntity,  4  *  1000,  playerEntity);
+		}
+	}
+	// Cow
+	else  if  (nearEntity.entityType  ===  92)  {
+		if(!visitedEntities.includes(nearEntity.id))  {
+			targetEntity  =  nearEntity;
+
+			bot.chat('This cow looks hungry');
+			intervalAction  = setInterval(agentAction,  1  *  1000,  'wheat',  'hand',  targetEntity);
+			visitedEntities.push(targetEntity.id);
+
+			timeoutReFollow  = setTimeout(followEntity,  4  *  1000,  playerEntity);
+		}
+	}
+	// Chicken
+	else  if  (nearEntity.entityType  ===  93)  {
+		if  (!visitedEntities.includes(nearEntity.id))  {
+			targetEntity  =  nearEntity;
+			  
+			bot.chat('I have some seeds for this chicken');
+			intervalAction  = setInterval(agentAction,  1  *  1000,  'wheat_seeds',  'hand',  targetEntity);
+			visitedEntities.push(targetEntity.id);
+			  
+			timeoutReFollow  = setTimeout(followEntity,  4  *  1000,  playerEntity);
+		}
+	}
+}
+```
 
 ## Lumberjack
 
