@@ -139,7 +139,6 @@ bot.on('chat',  (username,  message)  =>  {
 		break;
 		// list agent inventory
 		case /^list$/.test(message):
-		// list inventory
 		sayItems();
 		break;
 		// craft and item
