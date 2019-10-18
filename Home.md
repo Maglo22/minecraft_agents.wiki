@@ -37,5 +37,5 @@ There are third party plugins that add other features on top of these ones. Esse
 ## Documentation
 You can access the documentation for the API [here](https://github.com/PrismarineJS/mineflayer/blob/master/docs/api.md "Documentation").
 
-## Diagrams
-Check out the diagrams to see how the agents operate [here](https://github.com/Maglo22/minecraft_agents/wiki/Diagrams "Diagrams").
+## The Agents
+Click [here](https://github.com/Maglo22/minecraft_agents/wiki/Agents "Agents") to see the basics of how a bot can be created with the API and how its able to _sense_ the game world. Also, checkout how the agents in this repository operate, with the help of diagrams.
