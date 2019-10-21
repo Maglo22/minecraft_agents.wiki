@@ -113,7 +113,7 @@ bot.on('end',  ()  =>  {
 });
 ```
 
-### Responding to chat commands
+### Chat commands
 
 ![onchat diagram](https://github.com/Maglo22/minecraft_agents/blob/master/docs/diagrams/agent_onchat.png)
 
@@ -208,7 +208,7 @@ function checkNearestEntity()  {
 
 ## Lumberjack
 
-### Lumberjack Primary loop
+### Primary loop
 
 ![Lumberjack loop diagram](https://github.com/Maglo22/minecraft_agents/blob/master/docs/diagrams/Lumber_true.png)
 
@@ -228,7 +228,7 @@ bot.on('chat', function(username, message) {
 
 ```
 
-### Lumberjack chat
+### Chat commands
 
 ![Lumberjack chat commands](https://github.com/Maglo22/minecraft_agents/blob/master/docs/diagrams/Lumber_chat.png)
 
@@ -261,7 +261,7 @@ bot.on('chat', function (username, message) {
 });
 ```
 
-### Lumberjack chop
+### Chop
 
 ![Lumberjack chopping trees](https://github.com/Maglo22/minecraft_agents/blob/master/docs/diagrams/Lumber_chop.png)
 
@@ -313,7 +313,7 @@ function chop() {
 }
 ```
 
-### Lumberjack come
+### Come
 
 ![Lumberjack come](https://github.com/Maglo22/minecraft_agents/blob/master/docs/diagrams/Lumber_come.png)
 
