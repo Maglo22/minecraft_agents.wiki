@@ -39,5 +39,11 @@ You can access the documentation for the API [here](https://github.com/Prismarin
 
 ## The Agents
 Click [here](https://github.com/Maglo22/minecraft_agents/wiki/Agents "Agents") to see the basics of how a bot can be created with the API and how its able to _sense_ the game world. Also, checkout how the agents in this repository operate, with the help of diagrams.
+
 ### Path Finding
 For more information about teh A* mineflayer implementation click [here](https://github.com/Maglo22/minecraft_agents/wiki/A*-Path-Finding)
+
+### Videos
+Click the name to see the agent in action:
+- [Follower](https://youtu.be/bMazv463tZI).
+- [Lumberjack](https://youtu.be/r4Qd74xZtn0).
