@@ -107,5 +107,155 @@ const pointB = pointAt(1, 1)
         return
       }
 ```
-This point is ...
+This point checks if the next block is safe, remember the isSafe function? well, that is the one that changes the attribute safe of each block. 
+If the block is not safe, then, it will not add it to the result[].
 
+BlockC:
+```javascript
+const pointC = pointAt(1, 0)
+      const blockC = properties(pointC)
+      if (!blockC.safe) {
+        // can't walk forward
+        if (!blockC.physical) {
+          // too dangerous
+          return
+        }
+        if (!isSafeA) {
+          // can't jump
+          return
+        }
+        blockH = properties(pointAt(1, 2))
+        if (!blockH.safe) {
+          // no head room to stand on c
+          return
+        }
+        // can jump up onto c
+        result.push(pointB)
+        return
+}
+```
+The first if is the same as the BlockB, that checks if the block is safe or not, in the second one consists in blocks that are higher to the limit of dropping distance, the bot can only handle a 3 block tall drop without damage, anything taller will hurt him, so thats the physical attibute.
+After that the isSafeA will check if the bot can jump the next block, meaning that its 1 block tall, 2 or more is a false result. 
+
+The blockH is a block that is available but might not allow the bot to stand. In other words, if the bot has a 1 block tall with a 1 empty block of air and on top of it another block, it will trigger the "i can jump the 1 tall block" but will see that there is another block preventing the bot to be able to stand, since it is 2 blocks tall instead of 1 block. 
+
+After all those "ifs" if none of them are triggered and the blockB was safe and didnt landed on any if, then, the blockB is added to the result[].
+
+Lets go to blockD.
+```javascript
+const pointD = pointAt(1, -1)
+      const blockD = properties(pointD)
+      if (blockD.physical) {
+        // can walk onto d. this is the case of flat ground.
+        result.push(pointC)
+        return
+      }
+      if (blockD.safe) {
+        // safe to drop through d
+        const pointE = pointAt(1, -2)
+        blockE = properties(pointE)
+        if (blockE.physical) {
+          // can drop onto e
+          result.push(pointD)
+        } else if (blockE.safe) {
+          // can drop through e
+          const pointF = pointAt(1, -3)
+          const blockF = properties(pointF)
+          if (blockF.physical) {
+            // can drop onto f
+            result.push(pointE)
+          } else if (blockF.safe) {
+            // can drop through f
+            const blockG = properties(pointAt(1, -4))
+            if (blockG.physical) {
+              result.push(pointF)
+            }
+          }
+}
+```
+To make it simple, this block of code, will check if the player can drop the "void" and for void am talking about a block you are standing that has no block next to it, and has to drop or fall. First it checks if the next block is flat:
+```Javascript
+...
+if (blockD.physical) {
+        // can walk onto d. this is the case of flat ground.
+        result.push(pointC)
+      ...
+```
+If thats the case, it will add that block to the result[].
+The next chunk of code, its the three possible ways you can drop, 2 block drop, 3, and 4 block drop
+```Javascript
+...
+if (blockD.safe) {
+        // safe to drop through d
+        const pointE = pointAt(1, -2)
+        blockE = properties(pointE)
+        if (blockE.physical) {
+          // can drop onto e
+          result.push(pointD)
+        } else if (blockE.safe) {
+          // can drop through e
+          const pointF = pointAt(1, -3)
+          const blockF = properties(pointF)
+          if (blockF.physical) {
+            // can drop onto f
+            result.push(pointE)
+          } else if (blockF.safe) {
+            // can drop through f
+            const blockG = properties(pointAt(1, -4))
+            if (blockG.physical) {
+              result.push(pointF)
+            }
+...
+```
+It checks every possible way to drop, and if they are safe, they are added to the result[] graph.
+
+If you want to change the limit of the bot to drop, or increase it (you monster >:l) simply add more lines or reduce them. For example, lets not make it drop 4 blocks, we simply remove this:
+```Javascript
+...
+else if (blockF.safe) {
+            // can drop through f
+            const blockG = properties(pointAt(1, -4))
+...
+```
+Now, there are tons of functions that check if the bot can or cannot do actions, to make it simple, if the bot can do an action, that node is added to the result[], if not, then nothing happens. 
+Functions that will not be explained because they are super similar to the last ones are like:
+```Javascript
+if (canJumpForward && blockI.safe && blockJ.physical) {
+        // can jump over and up onto j
+        result.push(pointI)
+      }
+```
+This checks if you can jump to another block if there is a gap between them.
+Other functions are if the bot can jump and then drop, walk and then drop, etc. like this one:
+```Javascript
+...
+      const pointL = pointAt(2, -2)
+      const blockL = properties(pointL)
+      let canLandOnL = false
+      if (blockI.safe && blockJ.safe && blockK.safe && blockL.physical) {
+        // can walk and drop onto l
+        canLandOnL = true
+        result.push(pointK)
+      }
+...
+```
+
+We finally finished building the graph, whats next? well, am glad you asked, its time to define the heuristic. In our case, it will give numbers/values to the roads of the map we have bubilt. The formula is simple, the distance of node to end + 5 times the value of the "isWatter" attribute. If the block is watter, the value would always be cero, since we kind of want the bot to consider swiming as a last resource. We are taking the bigges value.
+
+This will give us all the values of nodes in relation to the distance:
+```Javascript
+function createHeuristicFn (end) {
+  return function (node) {
+    return node.point.distanceTo(end) + 5 * node.water
+  }
+}
+```
+Now we can build the A* object, since we have the heuristic, the neighbors, the actual state, the end state (the place the bot needs to go), the distance from actual state to end state and a timeout, so the bot wont travel infinite distances without getting to the destination. 
+```Javascript
+const timeout = params.timeout == null ? DEFAULT_TIMEOUT : params.timeout
+    const endRadius = params.endRadius == null ? DEFAULT_END_RADIUS : params.endRadius
+    const tooFarThreshold = params.tooFarThreshold == null ? TOO_FAR_THRESHOLD : params.tooFarThreshold
+    let actualIsEnd = params.isEnd || createIsEndWithRadius(end, endRadius)
+    const heuristic = createHeuristicFn(end)
+```
+After that, the best path is selected and as a result, we will have a set of coordenates that the bot will blindly follow to the destination, dont worry, it wont die, since all the multiple paths were "safe" already and he only used the closests one. 
