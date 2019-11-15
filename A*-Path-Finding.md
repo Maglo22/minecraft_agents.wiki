@@ -1,4 +1,4 @@
-For this, we need to build an object with the following parameters:
+The agents' path finding is done by feeding a [generic implementation of A*](https://github.com/andrewrk/node-astar) in JavaScript, made by [Andrew Kelley](https://github.com/andrewrk).
 
 ```javascript
 const results = aStar({
@@ -12,7 +12,8 @@ const results = aStar({
 ...
 return results
 ```
-First, we need to define a class node, that will be building the path to follow, or in this case, the possible path that will not kill us.
+
+The class `Node` is how the path gets constructed for the agent to follow.
 
 ```javascript
 function Node (point, water) {
@@ -26,10 +27,13 @@ Node.prototype.toString = function () {
 }
 ```
 
-This will take in consideration the point and the places where there is watter, the dangerous blocks such as lava will not ne added to the node. As stated before, this is just the constructor of the class node.
-On the other hand, the Node.Prototype.toString, is a needed function to transform the object class node to a string format, since its the input for the A* class. 
+In the constructor of the `Node` class, its taken in consideration the points and the places where there is water and dangerous blocks, such as lava; these blocks are avoided, they are not added to the node.
 
-The blocks that are added to the node are considered safe. In this case, its better to explain what blocks are NOT safe.
+`Node.Prototype.toString` transforms the node object to a string format, since its what the A* function expects.
+
+***
+
+Only blocks that are considered __safe__ are added to the path.
 
 ```javascript
 ...
@@ -40,7 +44,7 @@ function isSafe (block) {
 ...
 ```
 
-This function is the one that defines what a safe block is (or what is NOT a sefe one), first, the blocks to avoid is an array of dangerous blocks to avoid, such as lava. 
+`isSafe` defines what a safe block is (or what is __not__ a safe block).
 
 ```javascript
 ...
@@ -52,32 +56,33 @@ blocksToAvoid = {
   }
 ...
 ```
-In this case, we dont want the bot to even consider walking in this blocks, like fire, lava, lava flow and in our case, we dont want the bot to just walk and destroy our crops, so its considered a block to avoid.
 
-**Another thing, the numbers in `51: true,` are ID's that are given by how minecraft organizes their objects. For more information about minecraft ID's in case you cant to add more objectso to avoid, you can click [Here](https://minecraft-ids.grahamedgecombe.com)
+`blocksToAvoid` is an array of dangerous blocks to avoid, such as lava. We don't want the bot to even consider walking in these blocks. Crops are marked as unsafe to avoid any situation where the bot could destroy them.
 
-Lets continue...
+_The numbers  (`51, 59, 10, 11`) are ID's that are given by how minecraft organizes their objects. For more information about minecraft ID's, in case you want to add more blocks to avoid, you can click [Here](https://minecraft-ids.grahamedgecombe.com)_
+
+## Graphs
 
 We have defined what a safe block is, but we need to have a structure for us to use in order to fill "something" that has the possible route to follow, and that "something" is called a Graph. 
-First, Whats a Graph? 
 
-To make it simple, is like a map, with all the roads we can take in order to get from point A to point B. This structure will help the bot to decide the best nodes to follow in order to get to the destination faster and the safest. A node is a point in this "map" that we are building, here is an example:
+### What's a Graph? 
+
+To make it simple, is like a map, with all the roads we can take in order to get from point A to point B. This structure will help the bot to decide the best nodes to follow in order to get to the destination with the faster and safest route. A node is a point in this "map" that we are building, here is an example:
 
 ![Graph example](https://www.siepman.nl/blogimages/graph.png)
 
-Lets say we want to get from B to H, in this example, there are two ways to get there, following B -> E -> H or B -> D -> H. You might have noticed that there are small numbers on the roads that conects the nodes, that is the cost of getting there. In our case, the cost will be evaluated in the danger or "possibility" of getting to that position and the distance.
+Let's say we want to get from B to H, in this example, there are two ways to get there, following _B -> E -> H_ or _B -> D -> H_. You might have noticed that there are small numbers on the roads that conect the nodes, that is the cost of getting there. In our case, the cost will be evaluated in the danger or "possibility" of getting to that position and the distance, which is calculated using the following function:
 
-The distance is calculated using the following function:
 
 ```javascript
 function distanceFunc (nodeA, nodeB) {
   return nodeA.point.distanceTo(nodeB.point)
 }
 ```
-In order to build this Graph, we need to get rid of the blocks that are dangerous, so we dont have a map with good routes and bad routes. To make it as fast as possible, we build the map only with safe blocks. So, now that we are here, its time to explain in detail the following function:
 
-```javascript
-```
+In order to build this Graph, we need to get rid of the blocks that are dangerous, so we don't have a map with good routes and bad routes. To make it as fast as possible, the map is built only with safe blocks.
+
+## The Neighbors
 
 ```javascript
 function getNeighbors (node) {
@@ -86,8 +91,12 @@ function getNeighbors (node) {
     const result = []
     ...
 ```
-The point is where we can walk, the isSafeA, calls a function that checks if the block at x=0, y=2 and z=0 is safe. The minecraft player is 2 blocks tall, so if there is a road that is 2 block tall, he will not be able to go there since he can jump 1 block tall, thats why it checks that block.
-The result is the actual Graph that we will be building along the function.
+
+`point` is where we can walk.
+
+`isSafeA` calls `isSafe` to check that the block at _(x = 0, y = 2, z = 0)_ is safe. Minecraft's player model is 2 blocks tall; if there is a road that is 2 block tall, its impossible for a player to get there, since the maximum jump height is 1 block tall.
+
+`result` is the actual Graph that we will be building along the function.
 
 We will be using three more variables to check if its possible to walk/jump/drop that block.
 
@@ -98,7 +107,8 @@ const blockC = properties(pointC)
 const blockD = properties(pointD)
 ```
 
-Lets start with blockB.
+### BlockB
+
 ```javascript
 const pointB = pointAt(1, 1)
       const blockB = properties(pointB)
@@ -107,10 +117,11 @@ const pointB = pointAt(1, 1)
         return
       }
 ```
-This point checks if the next block is safe, remember the isSafe function? well, that is the one that changes the attribute safe of each block. 
-If the block is not safe, then, it will not add it to the result[].
+`blockB` checks if the next block is safe. Remember the `isSafe` function? well, that is the one that changes the attribute safe of each block. 
+If the block is not safe, then, it will not be added to the result.
 
-BlockC:
+### BlockC
+
 ```javascript
 const pointC = pointAt(1, 0)
       const blockC = properties(pointC)
@@ -134,14 +145,17 @@ const pointC = pointAt(1, 0)
         return
 }
 ```
-The first if is the same as the BlockB, that checks if the block is safe or not, in the second one consists in blocks that are higher to the limit of dropping distance, the bot can only handle a 3 block tall drop without damage, anything taller will hurt him, so thats the physical attibute.
-After that the isSafeA will check if the bot can jump the next block, meaning that its 1 block tall, 2 or more is a false result. 
 
-The blockH is a block that is available but might not allow the bot to stand. In other words, if the bot has a 1 block tall with a 1 empty block of air and on top of it another block, it will trigger the "i can jump the 1 tall block" but will see that there is another block preventing the bot to be able to stand, since it is 2 blocks tall instead of 1 block. 
+The first if is the same as the BlockB, that checks if the block is safe or not, in the second one consists in blocks that are higher to the limit of dropping distance, the bot can only handle a 3 block tall drop without taking damage, anything taller will hurt him, so thats the physical attibute.
 
-After all those "ifs" if none of them are triggered and the blockB was safe and didnt landed on any if, then, the blockB is added to the result[].
+After that, `isSafeA` will check if the bot can jump the next block. 
 
-Lets go to blockD.
+`blockH` is a block that is available but may not allow the bot to stand on it. In other words, if the bot has a 1 block tall with a 1 empty block of air, and on top of it another block, it will trigger the "I can jump the 1 tall block" but will see that there is another block preventing the bot to stand on top of it, since it is 2 blocks tall instead of 1 block. 
+
+If none of those conditions are met, and the blockB was safe and didnt landed on any if, then, the blockB is added to the result.
+
+### BlockD
+
 ```javascript
 const pointD = pointAt(1, -1)
       const blockD = properties(pointD)
@@ -173,7 +187,11 @@ const pointD = pointAt(1, -1)
           }
 }
 ```
-To make it simple, this block of code, will check if the player can drop the "void" and for void am talking about a block you are standing that has no block next to it, and has to drop or fall. First it checks if the next block is flat:
+
+This block of code checks if the bot can drop the "void", and for void I'm talking about a block you are standing that has no block next to it, and has to drop or fall.
+
+First it checks if the next block is flat:
+
 ```Javascript
 ...
 if (blockD.physical) {
@@ -181,8 +199,11 @@ if (blockD.physical) {
         result.push(pointC)
       ...
 ```
-If thats the case, it will add that block to the result[].
-The next chunk of code, its the three possible ways you can drop, 2 block drop, 3, and 4 block drop
+
+If thats the case, the block is added to the result.
+
+The next chunk of code, its the three possible ways you can drop, 2 block drop, 3, and 4 block drop:
+
 ```Javascript
 ...
 if (blockD.safe) {
@@ -207,9 +228,11 @@ if (blockD.safe) {
             }
 ...
 ```
-It checks every possible way to drop, and if they are safe, they are added to the result[] graph.
 
-If you want to change the limit of the bot to drop, or increase it (you monster >:l) simply add more lines or reduce them. For example, lets not make it drop 4 blocks, we simply remove this:
+It checks every possible way to drop, and if they are safe, they are added to the result graph.
+
+If you want to change the limit of the bot to drop, or increase it, simply add more lines or reduce them. For example, lets not make it drop 4 blocks, we simply remove this:
+
 ```Javascript
 ...
 else if (blockF.safe) {
@@ -217,7 +240,10 @@ else if (blockF.safe) {
             const blockG = properties(pointAt(1, -4))
 ...
 ```
-Now, there are tons of functions that check if the bot can or cannot do actions, to make it simple, if the bot can do an action, that node is added to the result[], if not, then nothing happens. 
+***
+
+There are tons of functions that check if the bot can or cannot do some actions, to make it simple, if the bot can do an action, that node is added to the result, if not, then nothing happens. 
+
 Functions that will not be explained because they are super similar to the last ones are like:
 ```Javascript
 if (canJumpForward && blockI.safe && blockJ.physical) {
@@ -225,8 +251,11 @@ if (canJumpForward && blockI.safe && blockJ.physical) {
         result.push(pointI)
       }
 ```
+
 This checks if you can jump to another block if there is a gap between them.
+
 Other functions are if the bot can jump and then drop, walk and then drop, etc. like this one:
+
 ```Javascript
 ...
       const pointL = pointAt(2, -2)
@@ -239,10 +268,12 @@ Other functions are if the bot can jump and then drop, walk and then drop, etc. 
       }
 ...
 ```
+## The Heuristic
 
-We finally finished building the graph, whats next? well, am glad you asked, its time to define the heuristic. In our case, it will give numbers/values to the roads of the map we have bubilt. The formula is simple, the distance of node to end + 5 times the value of the "isWatter" attribute. If the block is watter, the value would always be cero, since we kind of want the bot to consider swiming as a last resource. We are taking the bigges value.
+We finally finished building the graph, whats next? well, I'm glad you asked, its time to define the heuristic. In our case, it will give numbers/values to the roads of the map we have bubilt. The formula is simple: the distance of node to end + 5 times the value of the `isWater` attribute. If the block is water, the value would always be zero, since we kind of want the bot to consider swiming as a last resource. We are taking the biggest value.
 
 This will give us all the values of nodes in relation to the distance:
+
 ```Javascript
 function createHeuristicFn (end) {
   return function (node) {
@@ -250,7 +281,11 @@ function createHeuristicFn (end) {
   }
 }
 ```
-Now we can build the A* object, since we have the heuristic, the neighbors, the actual state, the end state (the place the bot needs to go), the distance from actual state to end state and a timeout, so the bot wont travel infinite distances without getting to the destination. 
+
+***
+
+Now we can build the A* object, since we have the heuristic, the neighbors, the actual state, the end state (the place the bot needs to go), the distance from actual state to end state and a timeout, so the bot wont travel infinite distances without getting to the destination.
+ 
 ```Javascript
 const timeout = params.timeout == null ? DEFAULT_TIMEOUT : params.timeout
     const endRadius = params.endRadius == null ? DEFAULT_END_RADIUS : params.endRadius
@@ -258,4 +293,5 @@ const timeout = params.timeout == null ? DEFAULT_TIMEOUT : params.timeout
     let actualIsEnd = params.isEnd || createIsEndWithRadius(end, endRadius)
     const heuristic = createHeuristicFn(end)
 ```
-After that, the best path is selected and as a result, we will have a set of coordenates that the bot will blindly follow to the destination, dont worry, it wont die, since all the multiple paths were "safe" already and he only used the closests one. 
+
+After that, the best path is selected and as a result, we will have a set of coordenates that the bot will blindly follow to the destination.
